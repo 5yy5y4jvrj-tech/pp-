@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#f6f9f7">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="财富仪表盘">
-<title>正在暴富ing · V2.14</title>
+<title>正在暴富ing · V2.15</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="favicon-32.png">
@@ -1250,6 +1250,32 @@ input:focus,textarea:focus{
   }
 }
 
+
+/* V2.15 annual review + long-range trend navigation */
+.chartRange{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.chartRange::-webkit-scrollbar{display:none}
+.chartRangeBtn{flex:0 0 auto;border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:999px;padding:7px 12px;font-size:12px;font-weight:700}
+.chartRangeBtn.active{background:#e8f6ef;border-color:#bfe4d1;color:#176b52}
+.chartViewport{position:relative;width:100%;height:280px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#cbded4 transparent}
+.chartCanvasInner{position:relative;height:280px;min-width:100%}
+#trendChart{height:280px;display:block;max-width:none}
+.chartTip{position:absolute}
+.yearReportToggle{width:100%;display:flex;align-items:center;justify-content:space-between;margin-top:14px;padding:13px 2px 2px;border:0;border-top:1px solid var(--line);background:transparent;color:#176b52;font:inherit;font-size:13px;font-weight:800;text-align:left}
+.yearReportChevron{font-size:20px;line-height:1;transition:transform .2s}
+.yearReportToggle[aria-expanded="true"] .yearReportChevron{transform:rotate(180deg)}
+.yearReport{margin-top:12px;padding:15px;background:#f7faf8;border:1px solid #e7f0eb;border-radius:16px}
+.yearReportEyebrow{font-size:10px;letter-spacing:1.5px;color:#7d9b8e;font-weight:800}
+.yearReportTitle{font-size:17px;font-weight:850;margin:4px 0 12px}
+.yearReportGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.yearReportGrid>div{min-width:0;padding:10px;background:#fff;border-radius:11px}
+.yearReportGrid span{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}
+.yearReportGrid strong{font-size:15px;font-weight:850;overflow-wrap:anywhere;color:#176b52}
+.yearReportFootnote{font-size:11px;line-height:1.6;color:var(--muted);margin-top:12px}
+.yearEmptyState{display:grid;gap:7px;margin-top:14px;padding:15px;background:#f7faf8;border:1px dashed #bcd9ca;border-radius:15px}
+.yearEmptyState strong{font-size:14px}.yearEmptyState span{font-size:12px;line-height:1.6;color:var(--muted)}
+.yearEmptyState .btn{justify-self:start;margin-top:3px}
+@media(max-width:520px){.chartHead{align-items:flex-start;flex-direction:column}.chartViewport,.chartCanvasInner,#trendChart{height:260px}.yearReportGrid{gap:8px}.yearReportGrid>div{padding:9px}}
+
 </style>
 </head>
 <body>
@@ -1325,14 +1351,33 @@ input:focus,textarea:focus{
     <div class="yearCoreItem"><div class="label">年内净增加</div><div class="yearCoreValue" id="yearChange">—</div></div>
     <div class="yearCoreItem"><div class="label">全年增长率</div><div class="yearCoreValue" id="yearRemaining">—</div></div>
   </div>
-  <div class="yearHighlightsRow">
+  <div class="yearHighlightsRow" id="yearHighlightsRow">
     <div class="yearHighlightItem"><span id="yearTrophyIcon"></span><div><div class="yearHighlightLabel">储蓄最高月份</div><div class="yearHighlightValue" id="yearHighMonth">—</div><div class="yearHighlightSub" id="yearHigh">—</div></div></div>
     <div class="yearHighlightItem"><span id="yearUpIcon"></span><div><div class="yearHighlightLabel">单月增加最多</div><div class="yearHighlightValue" id="yearBestMonth">—</div><div class="yearHighlightSub" id="yearBestValue">—</div></div></div>
     <div class="yearHighlightItem"><span id="yearDownIcon"></span><div><div class="yearHighlightLabel">单月下降最多</div><div class="yearHighlightValue" id="yearWorstMonth">—</div><div class="yearHighlightSub" id="yearWorstValue">—</div></div></div>
   </div>
-  <div class="yearSubCards">
+  <div class="yearSubCards" id="yearSubCards">
     <div class="yearSubCard"><div class="yearSubIcon" id="yearFundIcon"></div><div><div class="yearSubTitle">公积金（账户余额）</div><div class="yearSubMain" id="yearFundChange">—</div><div class="yearSubTitle" id="yearFundDetail">年初 — · 当前 —</div></div></div>
     <div class="yearSubCard"><div class="yearSubIcon" id="yearGoalIcon"></div><div><div class="yearSubTitle">目标完成情况</div><div class="yearSubMain" id="yearGoalStatus">—</div><div class="yearSubTitle" id="yearGoalDetail">—</div></div></div>
+  </div>
+  <div class="yearEmptyState hidden" id="yearEmptyState">
+    <strong id="yearEmptyTitle">开始记录新一年的财富积累</strong>
+    <span id="yearEmptyText">手动填写年初储蓄和公积金，建立本年度起点。</span>
+    <button class="btn primary" type="button" id="yearInitBtn">填写年度起点</button>
+  </div>
+  <button class="yearReportToggle" type="button" id="yearReportToggle" aria-expanded="false"><span id="yearReportToggleText">查看年度财富报告</span><span class="yearReportChevron">⌄</span></button>
+  <div class="yearReport hidden" id="yearReport">
+    <div class="yearReportEyebrow" id="yearReportEyebrow">YEAR IN REVIEW</div>
+    <div class="yearReportTitle" id="yearReportTitle">这一年的财富积累</div>
+    <div class="yearReportGrid">
+      <div><span>记录期净增加</span><strong id="reportNetChange">—</strong></div>
+      <div><span>公积金余额增加</span><strong id="reportFundChange">—</strong></div>
+      <div><span>最高储蓄月份</span><strong id="reportHighMonth">—</strong></div>
+      <div><span>最大单月增加</span><strong id="reportBestMonth">—</strong></div>
+      <div><span>最大单月下降</span><strong id="reportWorstMonth">—</strong></div>
+      <div><span>年度目标达成</span><strong id="reportGoalCount">—</strong></div>
+    </div>
+    <div class="yearReportFootnote" id="yearReportFootnote"></div>
   </div>
 </div></section>
 <section>
@@ -1360,8 +1405,16 @@ input:focus,textarea:focus{
         <span class="legendItem"><i class="legendDot end"></i>月末储蓄（月内状态）</span>
       </div>
     </div>
-    <div class="chartWrap" id="chartWrap">
-      <canvas id="trendChart"></canvas><div class="chartTip" id="chartTip"></div>
+    <div class="chartRange" role="group" aria-label="趋势时间范围">
+      <button type="button" class="chartRangeBtn" data-range="6">近6个月</button>
+      <button type="button" class="chartRangeBtn active" data-range="12">近12个月</button>
+      <button type="button" class="chartRangeBtn" data-range="36">近3年</button>
+      <button type="button" class="chartRangeBtn" data-range="all">全部</button>
+    </div>
+    <div class="chartViewport" id="chartViewport">
+      <div class="chartCanvasInner" id="chartCanvasInner">
+        <canvas id="trendChart"></canvas><div class="chartTip" id="chartTip"></div>
+      </div>
       <div class="chartEmpty hidden" id="chartEmpty">至少录入 2 个月的数据后，<br>这里会显示月度折线趋势。</div>
     </div>
     <div class="chartSummary" id="chartSummary">点击图表数据点查看详情</div><div class="chartPrimaryNote">深绿色月初储蓄用于财富增长分析；月末储蓄仅作为月内资金状态参考。</div><div class="chartNote">月末未填写时，该月标记为进行中。</div>
@@ -1391,7 +1444,7 @@ const KEY="wealth_dashboard_v1",state={target:0,records:[],updatedAt:null,editin
 const money=n=>new Intl.NumberFormat("zh-CN",{maximumFractionDigits:2}).format(Number(n)||0),optionalNum=v=>{if(v===""||v===null||v===undefined)return null;const n=Number(v);return Number.isFinite(n)&&n>=0?n:null},monthText=m=>{const[y,mm]=m.split("-");return`${y}年${Number(mm)}月`},num=v=>{const n=Number(v);return Number.isFinite(n)&&n>=0?n:null},esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
 function toast(t){$("toast").textContent=t;$("toast").classList.add("show");clearTimeout(window.tt);window.tt=setTimeout(()=>$("toast").classList.remove("show"),1800)}
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||"null");if(!d)return;state.target=num(d.target)??0;state.records=Array.isArray(d.records)?d.records:[];state.updatedAt=d.updatedAt||null;state.goalHistory=Array.isArray(d.goalHistory)?d.goalHistory:[]}catch(e){toast("本地数据读取失败")}}
-function save(){state.updatedAt=new Date().toISOString();localStorage.setItem(KEY,JSON.stringify({version:2.14,target:state.target,records:state.records,updatedAt:state.updatedAt,goalHistory:state.goalHistory}))}
+function save(){state.updatedAt=new Date().toISOString();localStorage.setItem(KEY,JSON.stringify({version:2.15,target:state.target,records:state.records,updatedAt:state.updatedAt,goalHistory:state.goalHistory}))}
 function latest(){return[...state.records].sort((a,b)=>b.month.localeCompare(a.month))[0]||null}
 
 const ICONS={
@@ -1486,97 +1539,94 @@ function deleteGoalHistory(index){
  state.goalHistory.splice(index,1);save();render();renderGoalHistory();toast("已删除目标记录");
 }
 
-function renderYearOptions(){const s=$("yearSelect"),ys=[...new Set(state.records.map(r=>r.month.slice(0,4)))].sort((a,b)=>b.localeCompare(a)),now=String(new Date().getFullYear()),old=s.value,opts=ys.length?ys:[now];s.innerHTML=opts.map(y=>`<option value="${y}">${y}年</option>`).join("");s.value=opts.includes(old)?old:(opts.includes(now)?now:opts[0]);renderYearSummary()}
+function renderYearOptions(){
+ const s=$("yearSelect"),ys=[...new Set(state.records.map(r=>r.month.slice(0,4)))],now=String(new Date().getFullYear()),old=s.value;
+ if(!ys.includes(now))ys.push(now);
+ ys.sort((a,b)=>b.localeCompare(a));
+ s.innerHTML=ys.map(y=>`<option value="${y}">${y}年</option>`).join("");
+ s.value=ys.includes(old)?old:now;
+ renderYearSummary();
+}
 function renderYearSummary(){
- const y=$("yearSelect").value,rows=startRows(y);
+ const y=$("yearSelect").value,rows=startRows(y),empty=!rows.length;
  $("yearTitle").textContent=`年度储蓄概览 · ${y}`;
- if(!rows.length){
+ $("yearEmptyState").classList.toggle("hidden",!empty);
+ $("yearSubCards").classList.toggle("hidden",empty);
+ $("yearHighlightsRow").classList.toggle("hidden",empty);
+ $("yearReportToggle").classList.toggle("hidden",empty);
+ if(empty){
   ["yearStart","yearCurrent","yearChange","yearRemaining","yearHighMonth","yearHigh","yearBestMonth","yearBestValue","yearWorstMonth","yearWorstValue","yearFundChange","yearFundDetail","yearGoalStatus","yearGoalDetail"].forEach(id=>$(id).textContent="—");
+  $("yearEmptyTitle").textContent=`开始记录${y}年的财富积累`;
+  $("yearEmptyText").textContent=`手动填写${y}年1月的年初储蓄和公积金，建立本年度起点。系统不会自动复制上一年的余额。`;
+  $("yearReport").classList.add("hidden");$("yearReportToggle").setAttribute("aria-expanded","false");$("yearReportToggleText").textContent="查看年度财富报告";
   return;
  }
- const start=Number(rows[0].start),cur=Number(rows.at(-1).start),chg=cur-start,growth=start>0?chg/start*100:null;
+ const first=rows[0],last=rows.at(-1),start=Number(first.start),cur=effectiveValue(last),chg=cur-start,growth=start>0?chg/start*100:null;
  const high=rows.reduce((a,b)=>Number(b.start)>Number(a.start)?b:a);
- const cs=startChanges(rows);
- const best=cs.length?cs.reduce((a,b)=>b.value>a.value?b:a):null;
- const worst=cs.length?cs.reduce((a,b)=>b.value<a.value?b:a):null;
- const fundStart=Number(rows[0].fund)||0,fundCur=Number(rows.at(-1).fund)||0,fundChange=fundCur-fundStart;
- $("yearStart").textContent=money(start);
- $("yearCurrent").textContent=money(cur);
- $("yearChange").textContent=`${chg>0?"+":""}${money(chg)}`;
- $("yearChange").className=`yearCoreValue ${chg>0?"pos":chg<0?"neg":"neu"}`;
+ const cs=startChanges(rows),best=cs.length?cs.reduce((a,b)=>b.value>a.value?b:a):null,worst=cs.length?cs.reduce((a,b)=>b.value<a.value?b:a):null;
+ const fundStart=Number(first.fund)||0,fundCur=Number(last.fund)||0,fundChange=fundCur-fundStart;
+ $("yearStart").textContent=money(start);$("yearCurrent").textContent=money(cur);
+ $("yearChange").textContent=`${chg>0?"+":""}${money(chg)}`;$("yearChange").className=`yearCoreValue ${chg>0?"pos":chg<0?"neg":"neu"}`;
  $("yearRemaining").textContent=growth===null?"—":`${growth>0?"+":""}${growth.toFixed(1)}%`;
- $("yearRemaining").style.color=growth!==null&&growth>0?"#ef7417":"";
- $("yearHighMonth").textContent=`${Number(high.month.slice(5))}月`;
- $("yearHigh").textContent=money(high.start);
+ $("yearRemaining").style.color=growth>0?"#8d70d6":"";
+ $("yearHighMonth").textContent=`${Number(high.month.slice(5))}月`;$("yearHigh").textContent=money(high.start);
  if(best&&best.value>0){$("yearBestMonth").textContent=`${Number(best.month.slice(5))}月`;$("yearBestValue").textContent=`+${money(best.value)}`;$("yearBestValue").className="yearHighlightSub pos"}
  else{$("yearBestMonth").textContent="暂无增加";$("yearBestValue").textContent="—";$("yearBestValue").className="yearHighlightSub"}
  if(worst&&worst.value<0){$("yearWorstMonth").textContent=`${Number(worst.month.slice(5))}月`;$("yearWorstValue").textContent=money(worst.value);$("yearWorstValue").style.color="#ef7417"}
  else{$("yearWorstMonth").textContent="暂无下降";$("yearWorstValue").textContent="—";$("yearWorstValue").style.color=""}
- $("yearFundChange").textContent=`年内增加 ${fundChange>0?"+":""}${money(fundChange)}`;
- $("yearFundDetail").textContent=`年初 ${money(fundStart)} · 当前 ${money(fundCur)}`;
+ $("yearFundChange").textContent=`年内增加 ${fundChange>0?"+":""}${money(fundChange)}`;$("yearFundDetail").textContent=`年初 ${money(fundStart)} · 当前 ${money(fundCur)}`;
  const done=(state.goalHistory||[]).filter(g=>(g.achievedAt||"").startsWith(y));
  $("yearGoalStatus").textContent=done.length?`已达成 ${done.length} 个目标`:(state.target?"当前目标进行中":"尚未设置目标");
  $("yearGoalDetail").textContent=done.length?`最近达成 ${money(done.at(-1).amount)}`:(state.target?`当前目标 ${money(state.target)}`:"—");
+ // Expanded annual report uses the same annual data and explicitly labels partial-year coverage.
+ $("reportNetChange").textContent=`${chg>0?"+":""}${money(chg)}`;
+ $("reportFundChange").textContent=`${fundChange>0?"+":""}${money(fundChange)}`;
+ $("reportHighMonth").textContent=`${Number(high.month.slice(5))}月 · ${money(high.start)}`;
+ $("reportBestMonth").textContent=best&&best.value>0?`${Number(best.month.slice(5))}月 · +${money(best.value)}`:"暂无";
+ $("reportWorstMonth").textContent=worst&&worst.value<0?`${Number(worst.month.slice(5))}月 · ${money(worst.value)}`:"暂无";
+ $("reportGoalCount").textContent=`${done.length}个`;
+ const coverage=`记录范围：${monthText(first.month)}—${monthText(last.month)}，共${rows.length}条记录。`;
+ const caveats=[];
+ if(first.month.slice(5)!=="01")caveats.push(`首条记录从${Number(first.month.slice(5))}月开始，年度增长以该条记录月初金额为起点，并非1月1日余额。`);
+ if(last.month.slice(5)!=="12")caveats.push("尚未覆盖12月，当前年度报告为阶段性统计。");
+ if(last.end===null||last.end===undefined||last.end==="")caveats.push("最后一个月末储蓄尚未填写，当前储蓄暂按该月月初金额计算。");
+ $("yearReportFootnote").textContent=coverage+(caveats.length?" "+caveats.join(" "):" 年度记录已覆盖1月至12月。");
 }
 function setDefaultMonth(){if(!state.editing)$("month").value=currentMonthKey()}
 
 
+let chartRange="12";
 function drawTrendChart(){
-  const canvas=$("trendChart"),empty=$("chartEmpty");
-  const rows=[...state.records].sort((a,b)=>a.month.localeCompare(b.month));
-  if(rows.length<2){
-    canvas.classList.add("hidden");empty.classList.remove("hidden");return;
-  }
-  canvas.classList.remove("hidden");empty.classList.add("hidden");
-  const rect=canvas.parentElement.getBoundingClientRect(),dpr=Math.max(1,window.devicePixelRatio||1);
-  canvas.width=Math.round(rect.width*dpr);canvas.height=Math.round(rect.height*dpr);
-  const ctx=canvas.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);
-  const W=rect.width,H=rect.height,pad={l:48,r:16,t:18,b:40};
-  const vals=rows.flatMap(r=>r.end===null||r.end===undefined?[Number(r.start)]:[Number(r.start),Number(r.end)]);
-  let min=Math.min(...vals),max=Math.max(...vals);
-  if(min===max){min=Math.max(0,min-1);max=max+1}
-  const span=max-min,extra=span*.12;min=Math.max(0,min-extra);max=max+extra;
-  const x=i=>pad.l+(rows.length===1?0:(W-pad.l-pad.r)*i/(rows.length-1));
-  const y=v=>pad.t+(H-pad.t-pad.b)*(1-(v-min)/(max-min));
-  ctx.clearRect(0,0,W,H);
-  ctx.strokeStyle="#e8edf4";ctx.lineWidth=1;ctx.fillStyle="#7a8496";ctx.font="11px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif";
-  for(let i=0;i<4;i++){
-    const yy=pad.t+(H-pad.t-pad.b)*i/3,value=max-(max-min)*i/3;
-    ctx.beginPath();ctx.moveTo(pad.l,yy);ctx.lineTo(W-pad.r,yy);ctx.stroke();
-    ctx.textAlign="right";ctx.textBaseline="middle";ctx.fillText(money(Math.round(value)),pad.l-7,yy);
-  }
-  rows.forEach((r,i)=>{
-    const xx=x(i);
-    ctx.fillStyle="#7a8496";ctx.textAlign="center";ctx.textBaseline="top";
-    const label=r.month.slice(2).replace("-","/");
-    ctx.fillText(label,xx,H-pad.b+11);
-  });
-  function line(key,color){
-    ctx.strokeStyle=color;ctx.lineWidth=2.5;ctx.lineJoin="round";ctx.lineCap="round";ctx.beginPath();
-    let drawing=false;
-    rows.forEach((r,i)=>{
-      const value=r[key];
-      if(value===null||value===undefined||value===""){drawing=false;return}
-      const xx=x(i),yy=y(Number(value));
-      if(drawing)ctx.lineTo(xx,yy);else{ctx.moveTo(xx,yy);drawing=true}
-    });
-    ctx.stroke();
-    rows.forEach((r,i)=>{
-      const value=r[key];
-      if(value===null||value===undefined||value==="")return;
-      const xx=x(i),yy=y(Number(value));ctx.fillStyle="#fff";ctx.strokeStyle=color;ctx.lineWidth=2;ctx.beginPath();ctx.arc(xx,yy,4,0,Math.PI*2);ctx.fill();ctx.stroke()
-    });
-  }
-  line("start","#176b52");line("end","#b7d9cc");
-  const doneIdx=[...rows].map((r,i)=>({r,i})).filter(x=>x.r.end!==null&&x.r.end!==undefined&&x.r.end!=="").at(-1);
-  if(doneIdx&&doneIdx.i>0){
-    const prev=rows[doneIdx.i-1],done=doneIdx.r;
-    const d=Number(done.start)-Number(prev.start),rt=Number(prev.start)>0?d/Number(prev.start)*100:0,sg=d>0?"+":"";
-    $("chartSummary").innerHTML=`<div class="chartSummaryContent"><div class="chartSummaryMain"><span class="chartSummaryLabel">最近一个已完成月财富变化</span><strong class="chartSummaryValue">${sg}${money(d)}</strong><span class="chartSummaryRate">${sg}${rt.toFixed(2)}%</span></div><div class="chartSummaryMeta">按月初储蓄：${monthText(prev.month)} → ${monthText(done.month)}</div></div>`;
-  }else{
-    $("chartSummary").textContent="至少需要两个连续月份，才能计算最近财富变化";
-  }
-  canvas._chartRows=rows;canvas._chartX=x;canvas._chartPad=pad;canvas._chartW=W;
+ const canvas=$("trendChart"),empty=$("chartEmpty"),viewport=$("chartViewport"),inner=$("chartCanvasInner");
+ const all=[...state.records].sort((a,b)=>a.month.localeCompare(b.month));
+ let rows=all;
+ if(chartRange!=="all")rows=all.slice(-Number(chartRange));
+ if(rows.length<2){canvas.classList.add("hidden");empty.classList.remove("hidden");return}
+ canvas.classList.remove("hidden");empty.classList.add("hidden");
+ const viewW=viewport.clientWidth||canvas.parentElement.clientWidth||320;
+ const pointGap=chartRange==="6"?42:chartRange==="12"?30:chartRange==="36"?40:46;
+ const W=Math.max(viewW,Math.max(320,(rows.length-1)*pointGap+76));
+ inner.style.width=W+"px";inner.style.minWidth=W+"px";
+ const H=viewport.clientHeight||280,dpr=Math.max(1,window.devicePixelRatio||1);
+ canvas.style.width=W+"px";canvas.style.height=H+"px";canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);
+ const ctx=canvas.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);
+ const pad={l:50,r:18,t:18,b:40};
+ const vals=rows.flatMap(r=>r.end===null||r.end===undefined||r.end===""?[Number(r.start)]:[Number(r.start),Number(r.end)]);
+ let min=Math.min(...vals),max=Math.max(...vals);if(min===max){min=Math.max(0,min-1);max=max+1}
+ const span=max-min,extra=span*.12;min=Math.max(0,min-extra);max=max+extra;
+ const x=i=>pad.l+(rows.length===1?0:(W-pad.l-pad.r)*i/(rows.length-1));
+ const y=v=>pad.t+(H-pad.t-pad.b)*(1-(v-min)/(max-min));
+ ctx.clearRect(0,0,W,H);ctx.strokeStyle="#e8edf4";ctx.lineWidth=1;ctx.fillStyle="#7a8496";ctx.font="11px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif";
+ for(let i=0;i<4;i++){const yy=pad.t+(H-pad.t-pad.b)*i/3,value=max-(max-min)*i/3;ctx.beginPath();ctx.moveTo(pad.l,yy);ctx.lineTo(W-pad.r,yy);ctx.stroke();ctx.textAlign="right";ctx.textBaseline="middle";ctx.fillText(money(Math.round(value)),pad.l-7,yy)}
+ // Keep labels legible: show every month for short ranges, then thin labels for long ranges.
+ const maxLabels=Math.max(4,Math.floor((W-pad.l-pad.r)/62)),step=Math.max(1,Math.ceil(rows.length/maxLabels));
+ rows.forEach((r,i)=>{if(i%step!==0&&i!==rows.length-1)return;const xx=x(i),label=r.month.slice(2).replace("-","/");ctx.fillStyle="#7a8496";ctx.textAlign="center";ctx.textBaseline="top";ctx.fillText(label,xx,H-pad.b+11)});
+ function line(key,color){ctx.strokeStyle=color;ctx.lineWidth=2.5;ctx.lineJoin="round";ctx.lineCap="round";ctx.beginPath();let drawing=false;rows.forEach((r,i)=>{const value=r[key];if(value===null||value===undefined||value===""){drawing=false;return}const xx=x(i),yy=y(Number(value));if(drawing)ctx.lineTo(xx,yy);else{ctx.moveTo(xx,yy);drawing=true}});ctx.stroke();rows.forEach((r,i)=>{const value=r[key];if(value===null||value===undefined||value==="")return;const xx=x(i),yy=y(Number(value));ctx.fillStyle="#fff";ctx.strokeStyle=color;ctx.lineWidth=2;ctx.beginPath();ctx.arc(xx,yy,4,0,Math.PI*2);ctx.fill();ctx.stroke()})}
+ line("start","#176b52");line("end","#b7d9cc");
+ const doneIdx=[...all].map((r,i)=>({r,i})).filter(x=>x.r.end!==null&&x.r.end!==undefined&&x.r.end!=="").at(-1);
+ if(doneIdx&&doneIdx.i>0){const prev=all[doneIdx.i-1],done=doneIdx.r,d=Number(done.start)-Number(prev.start),rt=Number(prev.start)>0?d/Number(prev.start)*100:0,sg=d>0?"+":"";$("chartSummary").innerHTML=`<div class="chartSummaryContent"><div class="chartSummaryMain"><span class="chartSummaryLabel">最近一个已完成月财富变化</span><strong class="chartSummaryValue">${sg}${money(d)}</strong><span class="chartSummaryRate">${sg}${rt.toFixed(2)}%</span></div><div class="chartSummaryMeta">按月初储蓄：${monthText(prev.month)} → ${monthText(done.month)}</div></div>`}else{$("chartSummary").textContent="至少需要两个连续月份，才能计算最近财富变化"}
+ canvas._chartRows=rows;canvas._chartX=x;canvas._chartPad=pad;canvas._chartW=W;
+ if(W>viewW)viewport.scrollLeft=Math.max(0,viewport.scrollWidth-viewport.clientWidth);
 }
 
 function render(){renderMonthStatus();renderSpeed();renderGoalHistory();renderYearOptions();const l=latest(),current=l?(l.end===null||l.end===undefined?Number(l.start):Number(l.end)):0,fund=l?Number(l.fund):0,remain=state.target?Math.max(state.target-current,0):0,p=state.target?Math.min(current/state.target*100,100):0;
@@ -1611,9 +1661,12 @@ document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>edit(b.dataset
 function reset(){$("form").reset();state.editing=null;$("formTitle").textContent="新增月度记录";$("formTitle").innerHTML=ICONS.add+"新增月度记录";$("saveBtn").textContent="保存记录";$("cancelBtn").classList.add("hidden");setDefaultMonth()}
 function edit(m){const r=state.records.find(x=>x.month===m);if(!r)return;state.editing=m;$("month").value=r.month;$("start").value=r.start;$("end").value=r.end===null||r.end===undefined?"":r.end;$("fund").value=r.fund;$("note").value=r.note||"";$("formTitle").textContent=`编辑 ${monthText(m)}`;$("saveBtn").textContent="保存修改";$("cancelBtn").classList.remove("hidden");$("form").scrollIntoView({behavior:"smooth"})}
 function remove(m){if(!confirm(`确认删除 ${monthText(m)} 的记录吗？`))return;state.records=state.records.filter(r=>r.month!==m);if(state.editing===m)reset();save();render();toast("记录已删除")}
-$("form").onsubmit=e=>{e.preventDefault();const month=$("month").value,start=num($("start").value),end=optionalNum($("end").value),fund=num($("fund").value),note=$("note").value.trim();if(!month||start===null||fund===null)return toast("请填写月份、月初储蓄和公积金");if(state.records.some(r=>r.month===month&&r.month!==state.editing))return toast("该月份已存在，请编辑已有记录");const wasEditing=!!state.editing,r={month,start,end,fund,note};state.records=wasEditing?state.records.map(x=>x.month===state.editing?r:x):[...state.records,r];save();reset();render();toast(wasEditing?"记录已更新":"记录已保存")};
+$("form").onsubmit=e=>{e.preventDefault();const month=$("month").value,start=num($("start").value),end=optionalNum($("end").value),fund=num($("fund").value),note=$("note").value.trim();if(!month||start===null||fund===null)return toast("请填写月份、月初储蓄和公积金");if(state.records.some(r=>r.month===month&&r.month!==state.editing))return toast("该月份已存在，请编辑已有记录");const wasEditing=!!state.editing,r={month,start,end,fund,note};state.records=wasEditing?state.records.map(x=>x.month===state.editing?r:x):[...state.records,r];$("yearSelect").value=month.slice(0,4);save();reset();render();toast(wasEditing?"记录已更新":"记录已保存")};
+$("yearInitBtn").onclick=()=>{const y=$("yearSelect").value;$ ("month").value=`${y}-01`;$("start").value="";$("end").value="";$("fund").value="";$("note").value="";$("formTitle").textContent=`初始化 ${y} 年度记录`;$("form").scrollIntoView({behavior:"smooth",block:"start"});$("start").focus()};
+$("yearReportToggle").onclick=()=>{const open=$("yearReport").classList.toggle("hidden")===false;$("yearReportToggle").setAttribute("aria-expanded",String(open));$("yearReportToggleText").textContent=open?"收起年度财富报告":"查看年度财富报告"};
+document.querySelectorAll(".chartRangeBtn").forEach(b=>b.addEventListener("click",()=>{chartRange=b.dataset.range;document.querySelectorAll(".chartRangeBtn").forEach(x=>x.classList.toggle("active",x===b));drawTrendChart()}));
 $("cancelBtn").onclick=reset;$("openTarget").onclick=()=>{$("targetInput").value=state.target||"";$("modal").classList.add("open")};$("closeModal").onclick=()=>$("modal").classList.remove("open");$("saveTarget").onclick=()=>{const v=num($("targetInput").value);if(v===null)return toast("请输入有效目标金额");state.target=v;save();render();$("modal").classList.remove("open");toast("目标已保存")};$("modal").onclick=e=>{if(e.target===$("modal"))$("modal").classList.remove("open")};
-$("exportBtn").onclick=()=>{const blob=new Blob([JSON.stringify({app:"正在暴富ing",version:2.14,target:state.target,records:state.records,goalHistory:state.goalHistory,updatedAt:state.updatedAt},null,2)],{type:"application/json"}),u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=`正在暴富ing-数据备份-${new Date().toISOString().slice(0,10)}.json`;a.click();URL.revokeObjectURL(u);toast("数据已导出")};
+$("exportBtn").onclick=()=>{const blob=new Blob([JSON.stringify({app:"正在暴富ing",version:2.15,target:state.target,records:state.records,goalHistory:state.goalHistory,updatedAt:state.updatedAt},null,2)],{type:"application/json"}),u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=`正在暴富ing-数据备份-${new Date().toISOString().slice(0,10)}.json`;a.click();URL.revokeObjectURL(u);toast("数据已导出")};
 $("importBtn").onclick=()=>$("fileInput").click();$("fileInput").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.records))throw 0;const rec=d.records.map(r=>({month:String(r.month||""),start:num(r.start),end:optionalNum(r.end),fund:num(r.fund),note:typeof r.note==="string"?r.note:""}));if(rec.some(r=>!/^\d{4}-\d{2}$/.test(r.month)||r.start===null||r.fund===null)||new Set(rec.map(r=>r.month)).size!==rec.length)throw 0;if(!confirm("导入会覆盖当前浏览器中的全部数据，是否继续？"))return;state.target=num(d.target)??0;state.records=rec;state.goalHistory=Array.isArray(d.goalHistory)?d.goalHistory:[];save();reset();render();toast("数据导入成功")}catch{toast("导入失败：文件格式不正确")}};
 $("clearBtn").onclick=()=>{if(!confirm("确认清空全部月度记录吗？储蓄目标会保留。"))return;state.records=[];save();reset();render();toast("月度记录已清空")};window.addEventListener("resize",()=>{clearTimeout(window.chartResizeTimer);window.chartResizeTimer=setTimeout(drawTrendChart,120)});$("yearSelect").addEventListener("change",renderYearSummary);
 
@@ -1653,6 +1706,6 @@ document.querySelectorAll(".sectionHead h2").forEach(h=>{
   h.classList.add("sectionTitle");
 });
 
-$("trendChart").addEventListener("click",e=>{const c=$("trendChart"),rows=c._chartRows;if(!rows||!rows.length)return;const rect=c.getBoundingClientRect(),mx=e.clientX-rect.left;let idx=0,best=Infinity;rows.forEach((r,i)=>{const xx=c._chartX(i),d=Math.abs(xx-mx);if(d<best){best=d;idx=i}});const r=rows[idx],has=r.end!==null&&r.end!==undefined&&r.end!=="",cur=effectiveValue(r),tip=$("chartTip");tip.innerHTML=has?`<strong>${monthText(r.month)}</strong><br>月初　${money(r.start)}<br>月末　${money(r.end)}`:`<strong>${monthText(r.month)}</strong><br>月初　${money(r.start)}<br>当前　<strong>${money(cur)}</strong><br><span style='color:#e98524'>进行中</span>`;tip.style.left=Math.max(6,Math.min(rect.width-150,c._chartX(idx)-65))+"px";tip.style.top="35px";tip.classList.add("show")});
+$("trendChart").addEventListener("click",e=>{const c=$("trendChart"),rows=c._chartRows;if(!rows||!rows.length)return;const rect=c.getBoundingClientRect(),mx=e.clientX-rect.left;let idx=0,best=Infinity;rows.forEach((r,i)=>{const xx=c._chartX(i),d=Math.abs(xx-mx);if(d<best){best=d;idx=i}});const r=rows[idx],has=r.end!==null&&r.end!==undefined&&r.end!=="",cur=effectiveValue(r),tip=$("chartTip");tip.innerHTML=has?`<strong>${monthText(r.month)}</strong><br>月初　${money(r.start)}<br>月末　${money(r.end)}`:`<strong>${monthText(r.month)}</strong><br>月初　${money(r.start)}<br>当前　<strong>${money(cur)}</strong><br><span style='color:#e98524'>进行中</span>`;tip.style.left=Math.max(6,Math.min((c._chartW||rect.width)-150,c._chartX(idx)-65))+"px";tip.style.top="35px";tip.classList.add("show")});
 load();setDefaultMonth();render();
 </script></body></html>
