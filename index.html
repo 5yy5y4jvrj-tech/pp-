@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#f6f9f7">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="财富仪表盘">
-<title>正在暴富ing · V2.15</title>
+<title>正在暴富ing · V2.16</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="favicon-32.png">
@@ -48,12 +48,7 @@ header{align-items:center;margin-bottom:16px}h1{font-size:30px;letter-spacing:-.
 .hero .bar{margin-top:15px;background:rgba(255,255,255,.22)}.hero .bar span{background:#72e29d}
 .heroBottom{display:grid;grid-template-columns:1fr 1fr;margin-top:18px;padding-top:17px;border-top:1px solid rgba(255,255,255,.18)}
 .heroBottom>div+div{border-left:1px solid rgba(255,255,255,.18);padding-left:22px}.heroSmall{font-size:23px;font-weight:800;margin-top:4px}
-.monthCard,.yearCard,.chartCard,.form,.record{border-radius:22px}
-.monthCard{padding:18px}.monthTop{display:flex;justify-content:space-between;align-items:center}.monthName{font-size:19px;font-weight:800}
-.badge{padding:6px 11px;border-radius:999px;font-size:12px;font-weight:800}.badge.running{background:#fff1df;color:var(--orange)}.badge.done{background:#e8f8ef;color:#14865a}
-.monthMain{padding:20px 0 16px}.monthMain .label{margin-bottom:5px}.monthCurrent{font-size:36px;font-weight:800;color:var(--blue)}
-.monthSplit{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);padding-top:15px}.monthSplit>div+div{border-left:1px solid var(--line);padding-left:18px}.monthMinor{font-size:20px;font-weight:800}
-.monthNote{margin-top:14px;padding:11px 12px;background:#f8fafc;border-radius:12px;color:var(--muted);font-size:12px}
+.yearCard,.chartCard,.form,.record{border-radius:22px}
 .yearCard{padding:18px}.yearHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.yearSelect{width:auto;padding:7px 10px;background:#f8fafc}
 .yearGrid{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:16px;overflow:hidden}.yearItem{padding:14px 10px;text-align:center;background:white}.yearItem:nth-child(2),.yearItem:nth-child(3),.yearItem:nth-child(5){border-left:1px solid var(--line)}.yearItem:nth-child(n+4){border-top:1px solid var(--line)}.yearItem:nth-child(4),.yearItem:nth-child(5){grid-column:span 1}.yearValue{font-size:18px;font-weight:800}
 .chartCard{overflow:hidden}.chartWrap{height:280px}.chartTip{position:absolute;display:none;z-index:4;background:white;border:1px solid var(--line);box-shadow:0 8px 24px rgba(20,33,61,.13);border-radius:14px;padding:10px 12px;font-size:12px;line-height:1.7;pointer-events:none;min-width:132px}.chartTip.show{display:block}.chartSummary{margin-top:10px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}.chartSummary strong{color:var(--green);font-size:15px}
@@ -95,10 +90,6 @@ input:focus,textarea:focus{border-color:#7eb5a4;box-shadow:0 0 0 3px rgba(23,107
 .heroBottom>div+div{border-left:1px solid var(--line)}
 .heroSmall{color:#15251f}
 .targetBtn{color:inherit}
-.monthCurrent{color:#176b52}
-.badge.running{background:#fff2e5;color:#d96c10}
-.badge.done{background:#e9f6f0;color:#177b59}
-.monthNote{background:#f7faf8;color:var(--muted);border:1px solid #edf2ef}
 .yearItem{background:#fff}
 .chartCard{background:#fff}
 .chartTip{border-color:var(--line);box-shadow:0 8px 24px rgba(28,78,61,.11)}
@@ -202,38 +193,6 @@ h1{font-size:31px;letter-spacing:-.7px}
 .heroBottom>div+div{border-left-color:rgba(255,255,255,.18)}
 .heroSmall{font-size:24px;color:#fff}
 .hero .targetBtn{color:#fff}
-
-/* Month */
-.monthCard{padding:18px}
-.monthTop{gap:10px}
-.monthName{font-size:19px}
-.badge{padding:6px 12px}
-.badge.running{background:#fff0e5;color:#ef7417}
-.monthMain{
-  margin-top:12px;
-  padding:18px 14px 16px;
-  background:linear-gradient(180deg,#ffffff,#fbfdfc);
-  border:1px solid var(--line);
-  border-radius:16px;
-}
-.monthCurrent{font-size:38px;color:#176b52}
-.monthSplit{margin-top:4px}
-.monthMinor{font-size:20px}
-.monthMinor.pending{
-  color:#f26f12;
-  background:#fff0e2;
-  padding:5px 12px;
-  border-radius:999px;
-  font-size:20px;
-}
-.monthNote{
-  margin-top:12px;
-  background:#f5f8f6;
-  border:1px solid #edf2ef;
-  border-radius:12px;
-  padding:10px 12px;
-}
-.monthNote::before{content:"●";color:#f27a1a;margin-right:8px;font-size:10px;vertical-align:2px}
 
 /* Annual */
 .yearCard{padding:18px}
@@ -641,17 +600,14 @@ section:nth-of-type(4) .sectionHead .iconBadge{
 .recordTable td:nth-child(5).pos{color:var(--green-deep)}
 .recordTable td:nth-child(5).neg{color:#d18754}
 .recordTable td.consume{color:#d18754}
-.badge.done,
 .statusPill.done{
   background:var(--green-soft);
   color:var(--green-deep);
 }
-.badge.running,
 .statusPill.running{
   background:var(--orange-soft);
   color:#c67d48;
 }
-.monthNote,
 .chartPrimaryNote{
   background:var(--cream);
   border-color:#eee7df;
@@ -1023,31 +979,6 @@ section:nth-of-type(6) .sectionTitle .iconBadge{background:var(--pink-soft);colo
   color:#fff;
 }
 
-/* 本月状态 */
-.monthCard{background:#fff}
-.monthMain{
-  background:linear-gradient(180deg,#ffffff,#f8fffb);
-  border-color:#e7eee9;
-}
-.monthCurrent{color:var(--green-deep)}
-.badge.running{
-  background:var(--yellow-soft);
-  color:var(--orange-deep);
-}
-.badge.done{
-  background:var(--green-soft);
-  color:var(--green-deep);
-}
-.monthMinor.pending{
-  background:var(--orange-soft);
-  color:var(--orange-deep);
-}
-.monthNote{
-  background:var(--cream);
-  border-color:#f0e7d5;
-}
-.monthNote::before{color:var(--orange)}
-
 /* 储蓄节奏：重点改版 */
 .speedCard{
   padding:16px;
@@ -1325,11 +1256,7 @@ input:focus,textarea:focus{
   <button class="goalReachedBtn" id="confirmGoalReached">确认达成</button>
 </div>
 
-<section><div class="sectionHead"><h2>本月状态</h2></div>
-<div class="card monthCard"><div class="monthTop"><div class="monthName" id="monthName">本月</div><div class="badge running" id="monthStatus">暂无记录</div></div>
-<div class="monthMain"><div class="label">当前储蓄</div><div class="monthCurrent" id="monthCurrentValue">—</div></div>
-<div class="monthSplit"><div><div class="label">月初储蓄</div><div class="monthMinor" id="monthStartValue">—</div></div><div><div class="label">月内变化</div><div class="monthMinor" id="monthChangeValue">—</div></div></div>
-<div class="monthNote" id="monthStatusHint">新增本月记录后显示</div></div></section>
+
 <section><div class="sectionHead"><h2>储蓄节奏</h2></div>
 <div class="card speedCard">
   <div class="speedMainPanel">
@@ -1444,7 +1371,7 @@ const KEY="wealth_dashboard_v1",state={target:0,records:[],updatedAt:null,editin
 const money=n=>new Intl.NumberFormat("zh-CN",{maximumFractionDigits:2}).format(Number(n)||0),optionalNum=v=>{if(v===""||v===null||v===undefined)return null;const n=Number(v);return Number.isFinite(n)&&n>=0?n:null},monthText=m=>{const[y,mm]=m.split("-");return`${y}年${Number(mm)}月`},num=v=>{const n=Number(v);return Number.isFinite(n)&&n>=0?n:null},esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
 function toast(t){$("toast").textContent=t;$("toast").classList.add("show");clearTimeout(window.tt);window.tt=setTimeout(()=>$("toast").classList.remove("show"),1800)}
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||"null");if(!d)return;state.target=num(d.target)??0;state.records=Array.isArray(d.records)?d.records:[];state.updatedAt=d.updatedAt||null;state.goalHistory=Array.isArray(d.goalHistory)?d.goalHistory:[]}catch(e){toast("本地数据读取失败")}}
-function save(){state.updatedAt=new Date().toISOString();localStorage.setItem(KEY,JSON.stringify({version:2.15,target:state.target,records:state.records,updatedAt:state.updatedAt,goalHistory:state.goalHistory}))}
+function save(){state.updatedAt=new Date().toISOString();localStorage.setItem(KEY,JSON.stringify({version:2.16,target:state.target,records:state.records,updatedAt:state.updatedAt,goalHistory:state.goalHistory}))}
 function latest(){return[...state.records].sort((a,b)=>b.month.localeCompare(a.month))[0]||null}
 
 const ICONS={
@@ -1463,8 +1390,6 @@ const ICONS={
 
 function effectiveValue(r){return r?(r.end===null||r.end===undefined||r.end===""?Number(r.start):Number(r.end)):0}
 function currentMonthKey(){const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`}
-function renderMonthStatus(){const key=currentMonthKey(),r=state.records.find(x=>x.month===key);$("monthName").textContent=monthText(key);if(!r){$("monthCurrentValue").textContent="—";$("monthStartValue").textContent="—";$("monthChangeValue").textContent="—";$("monthStatus").textContent="暂无记录";$("monthStatus").className="badge running";$("monthStatusHint").textContent="新增本月记录后显示";return}const has=r.end!==null&&r.end!==undefined&&r.end!=="",cur=effectiveValue(r);$("monthCurrentValue").textContent=money(cur);$("monthStartValue").textContent=money(r.start);if(has){const d=Number(r.end)-Number(r.start),sg=d>0?"+":"";$("monthChangeValue").textContent=`${sg}${money(d)}`;$("monthChangeValue").className="monthMinor neu";$("monthStatus").textContent="已完成";$("monthStatus").className="badge done";$("monthStatusHint").textContent="月末储蓄已填写，本月已完成"}else{$("monthChangeValue").textContent="待结算";$("monthChangeValue").className="monthMinor pending";$("monthStatus").textContent="进行中";$("monthStatus").className="badge running";$("monthStatusHint").textContent="月末储蓄尚未填写，当前按月初储蓄计算"}}
-
 function startRows(year=null){return [...state.records].filter(r=>!year||r.month.startsWith(year+"-")).sort((a,b)=>a.month.localeCompare(b.month))}
 function startChanges(rows){const a=[];for(let i=1;i<rows.length;i++)a.push({month:rows[i].month,value:Number(rows[i].start)-Number(rows[i-1].start)});return a}
 function renderSpeed(){
@@ -1629,7 +1554,7 @@ function drawTrendChart(){
  if(W>viewW)viewport.scrollLeft=Math.max(0,viewport.scrollWidth-viewport.clientWidth);
 }
 
-function render(){renderMonthStatus();renderSpeed();renderGoalHistory();renderYearOptions();const l=latest(),current=l?(l.end===null||l.end===undefined?Number(l.start):Number(l.end)):0,fund=l?Number(l.fund):0,remain=state.target?Math.max(state.target-current,0):0,p=state.target?Math.min(current/state.target*100,100):0;
+function render(){renderSpeed();renderGoalHistory();renderYearOptions();const l=latest(),current=l?(l.end===null||l.end===undefined?Number(l.start):Number(l.end)):0,fund=l?Number(l.fund):0,remain=state.target?Math.max(state.target-current,0):0,p=state.target?Math.min(current/state.target*100,100):0;
 renderGoalConfirmBanner();$("targetValue").textContent=money(state.target);$("currentValue").textContent=money(current);$("fundValue").textContent=money(fund);$("remainingValue").textContent=money(remain);$("remainingHint").textContent=state.target?(current>=state.target?"目标已完成":"还需继续积累"):"尚未设置目标";$("rate").textContent=`${p.toFixed(p%1?1:0)}%`;$("bar").style.width=`${p}%`;$("updated").textContent=state.updatedAt?(()=>{const d=new Date(state.updatedAt);const mm=d.getMonth()+1,dd=d.getDate(),hh=String(d.getHours()).padStart(2,"0"),mi=String(d.getMinutes()).padStart(2,"0");return`更新于 ${mm}/${dd} ${hh}:${mi}`})():"尚未更新";
 const list=[...state.records].sort((a,b)=>b.month.localeCompare(a.month));$("records").innerHTML="";$("clearBtn").classList.toggle("hidden",!list.length);if(!list.length){drawTrendChart();$("records").innerHTML='<div class="card empty">还没有月度记录。<br>填写上方表单后，这里会生成月度汇总记录。</div>';return}
 const table=document.createElement("div");table.className="recordTableWrap";
@@ -1696,8 +1621,7 @@ $("goalEditModal").addEventListener("click",e=>{if(e.target===$("goalEditModal")
 document.querySelectorAll(".sectionHead h2").forEach(h=>{
   const t=h.textContent.trim();
   let ic="";
-  if(t.includes("本月状态")) ic=ICONS.calendar;
-  else if(t.includes("储蓄速度")||t.includes("储蓄节奏")) ic=ICONS.rocket;
+  if(t.includes("储蓄速度")||t.includes("储蓄节奏")) ic=ICONS.rocket;
   else if(t.includes("年度汇总")||t.includes("年度储蓄")) ic=ICONS.annual;
   else if(t.includes("新增月度记录")||t.includes("编辑月度记录")) ic=ICONS.add;
   else if(t.includes("月度趋势")||t.includes("储蓄趋势")) ic=ICONS.trend;
